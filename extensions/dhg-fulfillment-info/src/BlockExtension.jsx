@@ -9,8 +9,20 @@ export default async () => {
 };
 
 function supplierTone(source) {
-  if (source === 'Asmodee' || source === 'Universal Dist' || source === 'ACDD') return 'info';
-  return 'warning';
+  if (source === 'Asmodee' || source === 'Universal Dist') return 'info';
+  return 'warning'; // ACDD (or unmapped) - not a guaranteed match, flagged for visibility
+}
+
+function preorderTone(daysUntil) {
+  if (daysUntil < 0) return 'critical';
+  if (daysUntil <= 7) return 'warning';
+  return 'attention';
+}
+
+function preorderLabel(info) {
+  if (info.daysUntil < 0) return `Preorder - release date passed (${info.releaseDate})`;
+  if (info.daysUntil === 0) return `Preorder - releases today`;
+  return `Preorder - releases in ${info.daysUntil}d (${info.releaseDate})`;
 }
 
 function Extension() {
@@ -98,6 +110,11 @@ function Extension() {
               {item.supplierSource && (
                 <s-badge tone={supplierTone(item.supplierSource)}>
                   {item.supplierSource}
+                </s-badge>
+              )}
+              {item.preorderInfo && (
+                <s-badge tone={preorderTone(item.preorderInfo.daysUntil)}>
+                  {preorderLabel(item.preorderInfo)}
                 </s-badge>
               )}
             </s-stack>
